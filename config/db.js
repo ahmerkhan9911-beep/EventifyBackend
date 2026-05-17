@@ -7,11 +7,11 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 // Railway might resolve missing reference variables to empty strings instead of undefined.
 // We use || to fall back if the string is empty.
-const dbHost = process.env.DB_HOST || process.env.MYSQLHOST;
+const dbHost = process.env.DB_HOST || process.env.MYSQLHOST || 'localhost';
 const dbPort = process.env.DB_PORT || process.env.MYSQLPORT || 3306;
-const dbUser = process.env.DB_USER || process.env.MYSQLUSER;
-const dbPassword = process.env.DB_PASSWORD || process.env.MYSQLPASSWORD;
-const dbName = process.env.DB_NAME || process.env.MYSQLDATABASE;
+const dbUser = process.env.DB_USER || process.env.MYSQLUSER || 'root';
+const dbPassword = process.env.DB_PASSWORD || process.env.MYSQLPASSWORD || 'your_password';
+const dbName = process.env.DB_NAME || process.env.MYSQLDATABASE || 'eventify_db';
 
 const dbConfig = {
   host: dbHost,
