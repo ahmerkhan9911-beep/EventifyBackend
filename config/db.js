@@ -1,18 +1,24 @@
 const mysql = require('mysql2/promise');
 
-// Only load dotenv in local development — Railway injects env vars natively
-if (process.env.NODE_ENV !== 'production') {
-  require('dotenv').config();
-}
+// Load dotenv unconditionally for now just to be safe, but it won't override existing env vars from Railway
+require('dotenv').config();
 
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Railway might resolve missing reference variables to empty strings instead of undefined.
+// We use || to fall back if the string is empty.
+const dbHost = process.env.DB_HOST || process.env.MYSQLHOST;
+const dbPort = process.env.DB_PORT || process.env.MYSQLPORT || 3306;
+const dbUser = process.env.DB_USER || process.env.MYSQLUSER;
+const dbPassword = process.env.DB_PASSWORD || process.env.MYSQLPASSWORD;
+const dbName = process.env.DB_NAME || process.env.MYSQLDATABASE;
+
 const dbConfig = {
-  host: process.env.DB_HOST,
-  port: parseInt(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  host: dbHost,
+  port: parseInt(dbPort),
+  user: dbUser,
+  password: dbPassword,
+  database: dbName,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
@@ -28,19 +34,23 @@ const pool = mysql.createPool(dbConfig);
 pool.getConnection()
   .then(connection => {
     console.log('✅ Database connected successfully!');
-    console.log(`   Host: ${process.env.DB_HOST}`);
-    console.log(`   Port: ${process.env.DB_PORT || 3306}`);
-    console.log(`   DB:   ${process.env.DB_NAME}`);
+    console.log(`   Host: ${dbHost}`);
+    console.log(`   Port: ${dbPort}`);
+    console.log(`   DB:   ${dbName}`);
     connection.release();
   })
   .catch(err => {
     console.error('❌ Database connection failed:', err.message);
     console.error('   Full error:', err);
+    console.error('   Environment variables check:');
+    console.error('   DB_HOST:', process.env.DB_HOST ? 'Set' : 'Empty/Undefined');
+    console.error('   MYSQLHOST:', process.env.MYSQLHOST ? 'Set' : 'Empty/Undefined');
+    console.error('   NODE_ENV:', process.env.NODE_ENV);
     console.error('   Config used:', {
-      host: process.env.DB_HOST,
-      port: process.env.DB_PORT,
-      user: process.env.DB_USER,
-      database: process.env.DB_NAME,
+      host: dbHost,
+      port: dbPort,
+      user: dbUser,
+      database: dbName,
     });
   });
 
