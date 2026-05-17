@@ -1,9 +1,13 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+
+// Only load dotenv in local development — Railway injects env vars natively
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5003;
 
 // Middleware
 app.use(cors());
@@ -32,7 +36,12 @@ app.use('*', (req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`🚀 Eventify API server running on port ${PORT}`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
+
+  // Auto-initialize DB tables on startup (safe — uses IF NOT EXISTS)
+  const initializeDatabase = require('./database/init');
+  await initializeDatabase();
 });
